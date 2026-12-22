@@ -507,7 +507,7 @@ def run_tests(
 	if workers is None and not (debug or profile or case or context.force):
 		from frappe.testing.parallel import default_worker_count
 
-		workers = default_worker_count()
+		workers = default_worker_count(site)
 
 	if workers is not None and workers > 1:
 		if debug or profile:

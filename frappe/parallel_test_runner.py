@@ -75,7 +75,7 @@ class ParallelTestRunner:
 			run_parallel,
 		)
 
-		workers = default_worker_count()
+		workers = default_worker_count(self.site)
 		if workers < 2 or self.dry_run or self.is_orchestrated:
 			return False
 		app_root = os.path.dirname(frappe.get_app_path(self.app))

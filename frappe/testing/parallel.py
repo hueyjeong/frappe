@@ -77,13 +77,26 @@ class WorkerSpec:
 	stop_after_failure: bool = False
 
 
-def default_worker_count() -> int:
-	"""Worker processes when the caller names no number: every core on GitHub Actions, else one."""
+def default_worker_count(site: str) -> int:
+	"""Worker processes when the caller names no number: every CPU on GitHub Actions, else one.
+	Copying the site for them must need no password prompt."""
 	if workers := os.environ.get("FRAPPE_TEST_WORKERS"):
 		return max(1, int(workers))
 	if os.environ.get("GITHUB_ACTIONS") != "true":
 		return 1
-	return len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else os.cpu_count() or 1
+	conf = frappe.get_site_config(sites_path=".", site_path=site)
+	can_copy_site = conf.get("test_database_clone_command") or conf.get("root_password")
+	return available_cpus() if can_copy_site else 1
+
+
+def available_cpus() -> int:
+	"""CPUs this process can use, which a container's quota can put below what the machine has."""
+	cpus = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else os.cpu_count() or 1
+	try:
+		quota, period = Path("/sys/fs/cgroup/cpu.max").read_text().split()
+		return max(1, min(cpus, round(int(quota) / int(period))))
+	except (OSError, ValueError):
+		return cpus
 
 
 class WorkQueue:
