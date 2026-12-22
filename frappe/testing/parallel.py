@@ -407,22 +407,17 @@ def _find_binary(*names: str) -> str:
 	raise click.UsageError(f"Required executable not found in PATH: {', '.join(names)}")
 
 
-def _find_free_port() -> int:
-	with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
-		sock.bind(("127.0.0.1", 0))
-		return sock.getsockname()[1]
-
-
 def _start_ephemeral_redis() -> tuple[str, subprocess.Popen]:
 	redis_bin = _find_binary("redis-server")
-	port = _find_free_port()
+	# A socket costs a quarter less than TCP for each of the many small commands. Redis removes it on exit.
+	socket_path = tempfile.mktemp(prefix="frappe-redis-", suffix=".sock")
 	proc = subprocess.Popen(
 		[
 			redis_bin,
-			"--bind",
-			"127.0.0.1",
 			"--port",
-			str(port),
+			"0",
+			"--unixsocket",
+			socket_path,
 			"--save",
 			"",
 			"--appendonly",
@@ -437,18 +432,19 @@ def _start_ephemeral_redis() -> tuple[str, subprocess.Popen]:
 	while time.monotonic() < deadline:
 		if proc.poll() is not None:
 			err = (proc.stderr.read().decode("utf-8", errors="replace") if proc.stderr else "").strip()
-			raise click.UsageError(f"Failed to start worker redis-server on port {port}: {err}")
+			raise click.UsageError(f"Failed to start worker redis-server: {err}")
 		try:
-			with socket.create_connection(("127.0.0.1", port), timeout=0.1):
-				if proc.stderr:
-					proc.stderr.close()
-				return f"redis://127.0.0.1:{port}", proc
+			with socket.socket(socket.AF_UNIX) as client:
+				client.connect(socket_path)
+			if proc.stderr:
+				proc.stderr.close()
+			return f"unix://{socket_path}", proc
 		except OSError:
 			time.sleep(0.02)
 	_terminate_processes([proc])
 	if proc.stderr:
 		proc.stderr.close()
-	raise click.UsageError(f"Timed out waiting for worker redis-server on port {port}.")
+	raise click.UsageError("Timed out waiting for worker redis-server.")
 
 
 def _attach_ephemeral_redis(worker_sites: list[WorkerSite]) -> None:
@@ -1287,7 +1283,8 @@ def run_worker(spec: WorkerSpec, coverage_started: bool = False) -> int:
 			_clear_test_log()
 			if spec.app and spec.app != "frappe":
 				# Framework tests also change what a meta is made of by patching code.
-				meta_cache.enable()
+				# Only the first worker runs on the site that the bench serves.
+				meta_cache.enable(is_only_writer=spec.worker_id > 0)
 			_initialize_test_environment(spec.site, test_config)
 			env_initialized = True
 
