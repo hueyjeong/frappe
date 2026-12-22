@@ -27,6 +27,7 @@ from frappe.testing.parallel import (
 	_check_xmlrunner,
 	_filter_mariadb_dump,
 	_load_lightmode_module_suite,
+	_load_site_timings,
 	apply_module_timings,
 	cleanup_worker_sites,
 	clone_sqlite_worker_site,
@@ -336,6 +337,15 @@ class TestParallelTests(UnitTestCase):
 		self.assertEqual(count({}, ci), 1)
 		self.assertEqual(count({"root_password": "root"}, {}), 1)
 		self.assertEqual(count({}, {"FRAPPE_TEST_WORKERS": "3"}), 3)
+
+	def test_timings_of_the_site_are_read(self):
+		with tempfile.TemporaryDirectory() as tmp:
+			root = Path(tmp)
+			(root / "timings.json").write_text('{"app.test_slow": 9.5}')
+			_make_site(root, "test.local", {"test_module_timings": str(root / "timings.json")})
+			_make_site(root, "other.local", {})
+			self.assertEqual(_load_site_timings(root / "test.local"), {"app.test_slow": 9.5})
+			self.assertEqual(_load_site_timings(root / "other.local"), {})
 
 	def test_throwaway_server_is_copied_and_a_seeded_database_is_not_seeded_again(self):
 		with tempfile.TemporaryDirectory() as tmp:

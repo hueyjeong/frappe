@@ -168,6 +168,14 @@ def load_module_timings(path: str | Path) -> dict[str, float]:
 	}
 
 
+def _load_site_timings(site_path: Path) -> dict[str, float]:
+	"""The timings file that whoever prepared the site left for it."""
+	path = frappe.get_site_config(sites_path=str(site_path.parent), site_path=str(site_path)).get(
+		"test_module_timings"
+	)
+	return load_module_timings(path) if path else {}
+
+
 def apply_module_timings(targets: list[ModuleTarget], timings: dict[str, float]) -> list[ModuleTarget]:
 	if not timings:
 		return list(targets)
@@ -982,6 +990,9 @@ def run_parallel(
 		targets = apply_module_timings(targets, load_module_timings(timings_path))
 	if shard is not None:
 		targets = select_shard(targets, shard[0], shard[1])
+	if not timings_path:
+		# Only the order comes from the site. Jobs that share out the tests may not see the same timings.
+		targets = apply_module_timings(targets, _load_site_timings(sites_path / site))
 	if not targets:
 		click.secho("No test modules matched.", fg="yellow")
 		return True
