@@ -42,6 +42,12 @@ class ModuleTarget:
 	module: str
 	size: int = 0
 	weight: float | None = None
+	# "2/3" runs the second third of the module's tests. Empty runs all of them.
+	part: str = ""
+
+	@property
+	def timings_key(self) -> str:
+		return f"{self.module} {self.part}".rstrip()
 
 
 @dataclass(frozen=True)
@@ -108,7 +114,8 @@ class WorkQueue:
 
 	def initialize(self, targets: list[ModuleTarget]) -> None:
 		self.modules_path.write_text(
-			json.dumps([{"app": t.app, "module": t.module} for t in targets]), encoding="utf-8"
+			json.dumps([{"app": t.app, "module": t.module, "part": t.part} for t in targets]),
+			encoding="utf-8",
 		)
 		self.cursor_path.write_text("0\n", encoding="utf-8")
 		self.lock_path.touch(exist_ok=True)
@@ -179,11 +186,40 @@ def _load_site_timings(site_path: Path) -> dict[str, float]:
 def apply_module_timings(targets: list[ModuleTarget], timings: dict[str, float]) -> list[ModuleTarget]:
 	if not timings:
 		return list(targets)
-	known = [timings[t.module] for t in targets if t.module in timings]
+	targets = split_modules(targets, timings)
+	known = [timings[t.timings_key] for t in targets if t.timings_key in timings]
 	fallback = statistics.median(known or list(timings.values()))
-	weighted = [replace(t, weight=timings.get(t.module, fallback)) for t in targets]
+	weighted = [replace(t, weight=timings.get(t.timings_key, fallback)) for t in targets]
 	weighted.sort(key=lambda item: (-_target_weight(item), item.module))
 	return weighted
+
+
+def split_modules(targets: list[ModuleTarget], timings: dict[str, float]) -> list[ModuleTarget]:
+	"""Replace each module that the timings list in parts ("module 1/3", "module 2/3" …) by its parts.
+	Only a module whose tests do not depend on each other may be listed so."""
+	counts = {}
+	for key in timings:
+		module, _, part = key.partition(" ")
+		if part:
+			counts[module] = int(part.partition("/")[2])
+	return [
+		replace(target, part=part) for target in targets for part in _get_parts(counts.get(target.module, 1))
+	]
+
+
+def _get_parts(count: int) -> list[str]:
+	return [f"{index}/{count}" for index in range(1, count + 1)] if count > 1 else [""]
+
+
+def take_part(suite: unittest.TestSuite, part: str) -> unittest.TestSuite:
+	"""The tests of the suite that belong to one part, in their order."""
+	from frappe.testing.runner import TestRunner
+
+	if not part:
+		return suite
+	index, count = map(int, part.split("/"))
+	tests = list(TestRunner._iterate_suite(suite))
+	return unittest.TestSuite(tests[len(tests) * (index - 1) // count : len(tests) * index // count])
 
 
 def write_module_timings(summary_parts: list[Path], output_path: Path) -> None:
@@ -987,7 +1023,7 @@ def run_parallel(
 	if shard is not None:
 		targets = select_shard(targets, shard[0], shard[1])
 	if not timings_path:
-		# Only the order comes from the site. Jobs that share out the tests may not see the same timings.
+		# Only the order and the parts come from the site. Jobs that share out the tests may not see the same timings.
 		targets = apply_module_timings(targets, _load_site_timings(sites_path / site))
 	if not targets:
 		click.secho("No test modules matched.", fg="yellow")
@@ -1032,7 +1068,7 @@ def run_parallel(
 				root_creds,
 				# Another app's hooks can also set up the process, so its workers run them again.
 				preseed_apps=target_apps if runs_before_tests else None,
-				seed_modules=None if is_frappe_only else [t.module for t in targets],
+				seed_modules=None if is_frappe_only else list(dict.fromkeys(t.module for t in targets)),
 			)
 			click.secho(
 				f"Running {len(targets)} test modules across {len(worker_sites)} workers",
@@ -1328,21 +1364,22 @@ def run_worker(spec: WorkerSpec, coverage_started: bool = False) -> int:
 							failfast=spec.failfast,
 							resultclass=FrappeTestResult,
 						)
-						module_ok = _record(
-							active_runner.run(_load_lightmode_module_suite(item["module"], params))
-						)
+						suite = _load_lightmode_module_suite(item["module"], params)
+						module_ok = _record(active_runner.run(take_part(suite, item["part"])))
 					else:
 						runner.per_app_categories.clear()
 						discover_module_tests([item["module"]], runner, item["app"])
 						for _app_name, _category, suite in runner.iterRun():
-							if not _record((xml_runner or runner).run(suite)):
+							if not _record((xml_runner or runner).run(take_part(suite, item["part"]))):
 								module_ok = False
 				except Exception:
 					traceback.print_exc()
 					counts["errors"] += 1
 					module_ok = False
 				finally:
-					module_timings[item["module"]] = round(time.monotonic() - module_start, 3)
+					module_timings[f"{item['module']} {item['part']}".rstrip()] = round(
+						time.monotonic() - module_start, 3
+					)
 					_reset_module_state(spec.site, spec.sites_path)
 
 				if not module_ok:

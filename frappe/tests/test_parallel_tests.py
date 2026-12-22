@@ -42,6 +42,7 @@ from frappe.testing.parallel import (
 	run_parallel,
 	run_worker,
 	select_shard,
+	take_part,
 	write_module_timings,
 )
 from frappe.tests import UnitTestCase
@@ -337,6 +338,24 @@ class TestParallelTests(UnitTestCase):
 		self.assertEqual(count({}, ci), 1)
 		self.assertEqual(count({"root_password": "root"}, {}), 1)
 		self.assertEqual(count({}, {"FRAPPE_TEST_WORKERS": "3"}), 3)
+
+	def test_module_that_timings_list_in_parts_runs_in_parts(self):
+		class Slow(unittest.TestCase):
+			def test_a(self): ...
+			def test_b(self): ...
+			def test_c(self): ...
+
+		targets = [ModuleTarget("app", "app.test_fast"), ModuleTarget("app", "app.test_slow")]
+		timings = {"app.test_fast": 5.0, "app.test_slow 1/2": 9.0, "app.test_slow 2/2": 1.0}
+		ordered = apply_module_timings(targets, timings)
+		self.assertEqual(
+			[target.timings_key for target in ordered],
+			["app.test_slow 1/2", "app.test_fast", "app.test_slow 2/2"],
+		)
+
+		suite = unittest.TestLoader().loadTestsFromTestCase(Slow)
+		parts = [[test._testMethodName for test in take_part(suite, part)] for part in ("1/2", "2/2")]
+		self.assertEqual(parts, [["test_a"], ["test_b", "test_c"]])
 
 	def test_timings_of_the_site_are_read(self):
 		with tempfile.TemporaryDirectory() as tmp:
