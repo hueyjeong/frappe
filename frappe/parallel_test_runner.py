@@ -12,6 +12,7 @@ import click
 import requests
 
 import frappe
+from frappe.testing import meta_cache
 from frappe.tests.utils import make_test_records, set_test_password_rounds, toggle_test_mode
 
 from .testing.result import TestResult
@@ -107,6 +108,8 @@ class ParallelTestRunner:
 
 		toggle_test_mode(True)
 		set_test_password_rounds(True)
+		if self.app != "frappe":
+			meta_cache.enable()
 		if not frappe.db:
 			frappe.connect()
 

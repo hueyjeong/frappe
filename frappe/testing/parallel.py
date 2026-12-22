@@ -652,6 +652,7 @@ def _preseed_test_database(site: str, sites_path: Path, apps: list[str]) -> None
 def seed_from_imports(site: str, modules: list[str], before_tests_apps: list[str]) -> None:
 	"""Leave in the database what every worker would otherwise create for itself: the records of the
 	`before_tests` hooks, and those that test modules create when they are imported."""
+	from frappe.testing import meta_cache
 	from frappe.tests.utils import set_test_password_rounds, toggle_test_mode
 
 	if before_tests_apps:
@@ -659,6 +660,7 @@ def seed_from_imports(site: str, modules: list[str], before_tests_apps: list[str
 	frappe.init(site)
 	toggle_test_mode(True)
 	set_test_password_rounds(True)
+	meta_cache.enable()
 	frappe.connect()
 	frappe.utils.scheduler.disable_scheduler()
 	for module in modules:
@@ -1211,7 +1213,7 @@ def _run_worker_from_spec(spec_dict: dict, coverage_started: bool = False) -> in
 
 def run_worker(spec: WorkerSpec, coverage_started: bool = False) -> int:
 	from frappe.coverage import CodeCoverage
-	from frappe.testing import TestRunner, discover_module_tests
+	from frappe.testing import TestRunner, discover_module_tests, meta_cache
 	from frappe.testing.environment import _cleanup_after_tests, _initialize_test_environment
 	from frappe.testing.result import FrappeTestResult
 	from frappe.tests.utils.generators import _clear_test_log
@@ -1254,6 +1256,9 @@ def run_worker(spec: WorkerSpec, coverage_started: bool = False) -> int:
 		try:
 			frappe.init(spec.site, sites_path=spec.sites_path)
 			_clear_test_log()
+			if spec.app and spec.app != "frappe":
+				# Framework tests also change what a meta is made of by patching code.
+				meta_cache.enable()
 			_initialize_test_environment(spec.site, test_config)
 			env_initialized = True
 
