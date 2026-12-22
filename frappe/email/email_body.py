@@ -471,6 +471,8 @@ def get_email_html(
 
 def inline_style_in_html(html, add_css=True):
 	"""Convert email.css and html to inline-styled html."""
+	# One email parses more stylesheets than premailer caches by default, so each entry was evicted before reuse.
+	os.environ.setdefault("PREMAILER_CACHE_MAXSIZE", "8192")
 	from premailer import Premailer
 
 	from frappe.utils.jinja_globals import bundled_asset

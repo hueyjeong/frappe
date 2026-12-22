@@ -1408,7 +1408,9 @@ class Document(_DocumentBase):
 			if not d.creation:
 				d.creation = self.creation
 
-		frappe.flags.currently_saving.append((self.doctype, self.name))
+		# insert() names the document later, so an entry without a name would never be removed.
+		if self.name:
+			frappe.flags.currently_saving.append((self.doctype, self.name))
 
 	def set_docstatus(self):
 		# docstatus property automatically sets a docstatus if not set

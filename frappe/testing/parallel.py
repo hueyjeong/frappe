@@ -77,6 +77,15 @@ class WorkerSpec:
 	stop_after_failure: bool = False
 
 
+def default_worker_count() -> int:
+	"""Worker processes when the caller names no number: every core on GitHub Actions, else one."""
+	if workers := os.environ.get("FRAPPE_TEST_WORKERS"):
+		return max(1, int(workers))
+	if os.environ.get("GITHUB_ACTIONS") != "true":
+		return 1
+	return len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else os.cpu_count() or 1
+
+
 class WorkQueue:
 	def __init__(self, queue_dir: Path) -> None:
 		self.modules_path = queue_dir / "modules.json"
@@ -546,6 +555,28 @@ def _clone_mariadb_worker_sites(
 			future.result()
 
 
+def _clone_throwaway_worker_sites(
+	live_sites_path: Path,
+	temp_sites_dir: Path,
+	source_site: str,
+	command: list[str],
+	count: int,
+	worker_sites: list[WorkerSite],
+) -> None:
+	"""Give each worker a copy of the whole database server, made by `command <count>`, which prints
+	one JSON object of site config per copy. The owner of that server also stops the copies."""
+	source_config, _merged = _load_source_configs(live_sites_path, source_site)
+	result = subprocess.run([*command, str(count)], stdout=subprocess.PIPE, text=True, check=True)
+	servers = json.loads(result.stdout.strip().splitlines()[-1])
+	for index, server in enumerate(servers, start=2):
+		target_site, _dir = _create_worker_site_skeleton(
+			live_sites_path, temp_sites_dir, source_site, index, {**source_config, **server}
+		)
+		worker_sites.append(
+			WorkerSite(name=target_site, sites_path=temp_sites_dir, db_type="mariadb", is_ephemeral=True)
+		)
+
+
 def _clone_postgres_worker_sites(
 	live_sites_path: Path,
 	temp_sites_dir: Path,
@@ -614,6 +645,41 @@ def _preseed_test_database(site: str, sites_path: Path, apps: list[str]) -> None
 		frappe.destroy()
 
 
+def seed_from_imports(site: str, modules: list[str], before_tests_apps: list[str]) -> None:
+	"""Leave in the database what every worker would otherwise create for itself: the records of the
+	`before_tests` hooks, and those that test modules create when they are imported."""
+	from frappe.tests.utils import set_test_password_rounds, toggle_test_mode
+
+	if before_tests_apps:
+		_preseed_test_database(site, Path("."), before_tests_apps)
+	frappe.init(site)
+	toggle_test_mode(True)
+	set_test_password_rounds(True)
+	frappe.connect()
+	frappe.utils.scheduler.disable_scheduler()
+	for module in modules:
+		try:
+			importlib.import_module(module)
+		except (Exception, unittest.SkipTest):
+			# The worker that runs this module reports the error.
+			frappe.db.rollback()
+	frappe.db.commit()  # nosemgrep
+
+
+def _run_seed_process(site: str, sites_path: Path, modules: list[str], before_tests_apps: list[str]) -> None:
+	"""Seed in a process of its own, so no module state reaches the parent."""
+	start = time.monotonic()
+	code = (
+		"import json, os, sys; from frappe.testing.parallel import seed_from_imports; "
+		"seed_from_imports(**json.load(sys.stdin)); sys.stdout.flush(); os._exit(0)"
+	)
+	payload = {"site": site, "modules": modules, "before_tests_apps": before_tests_apps}
+	subprocess.run(
+		[sys.executable, "-c", code], cwd=sites_path, input=json.dumps(payload), text=True, check=True
+	)
+	click.secho(f"Seeded the test database in {time.monotonic() - start:.1f}s", fg="cyan")
+
+
 def provision_worker_sites(
 	primary_site: str,
 	workers: int,
@@ -622,6 +688,7 @@ def provision_worker_sites(
 	tmp_dir: Path,
 	worker_sites: list[WorkerSite],
 	root_creds: dict[str, str | None],
+	seed_modules: list[str] | None = None,
 	preseed_apps: list[str] | None = None,
 ) -> list[WorkerSite]:
 	if not (sites_path / primary_site / "site_config.json").is_file():
@@ -642,13 +709,19 @@ def provision_worker_sites(
 	if extra <= 0:
 		return worker_sites
 
-	if preseed_apps:
+	if seed_modules:
+		_run_seed_process(primary_site, sites_path, seed_modules, preseed_apps or [])
+	elif preseed_apps:
 		_preseed_test_database(primary_site, sites_path, preseed_apps)
 
 	if db_type == "sqlite":
 		worker_sites.extend(
 			clone_sqlite_worker_site(sites_path, temp_sites_dir, primary_site, i)
 			for i in range(2, workers + 1)
+		)
+	elif db_type == "mariadb" and (clone_command := conf.get("test_database_clone_command")):
+		_clone_throwaway_worker_sites(
+			sites_path, temp_sites_dir, primary_site, clone_command, extra, worker_sites
 		)
 	elif db_type == "mariadb":
 		_clone_mariadb_worker_sites(
@@ -738,6 +811,15 @@ def merge_junit_xml(inputs: list[Path], output: Path) -> None:
 	ET.ElementTree(merged).write(output, encoding="utf-8", xml_declaration=True)
 
 
+def get_active_coverage():
+	"""The coverage measurement this process runs under, such as `CodeCoverage`, if any."""
+	if "coverage" not in sys.modules:
+		return None
+	from coverage import Coverage
+
+	return Coverage.current()
+
+
 def combine_worker_coverage(
 	data_files: list[Path],
 	app: str | None,
@@ -746,6 +828,12 @@ def combine_worker_coverage(
 ) -> None:
 	existing = [str(path) for path in data_files if path.is_file()]
 	if not existing:
+		return
+
+	if (caller := get_active_coverage()) is not None:
+		# The caller measures too, and reports when it is done.
+		caller.stop()
+		caller.combine(data_paths=existing, keep=False)
 		return
 
 	from frappe.coverage import create_coverage
@@ -846,6 +934,7 @@ def run_parallel(
 	timings_path: str | None = None,
 	write_timings: str | None = None,
 	stop_after_failure: bool = False,
+	targets: list[ModuleTarget] | None = None,
 ) -> bool:
 	if sum(arg is not None for arg in (doctype, doctype_list_path, module_def, module, module_list_path)) > 1:
 		raise click.UsageError(
@@ -859,9 +948,10 @@ def run_parallel(
 		return False
 
 	sites_path = Path(getattr(frappe.local, "sites_path", ".")).resolve()
-	targets = _discover_targets(
-		site, sites_path, app, module, doctype, doctype_list_path, module_def, module_list_path
-	)
+	if targets is None:
+		targets = _discover_targets(
+			site, sites_path, app, module, doctype, doctype_list_path, module_def, module_list_path
+		)
 	if timings_path:
 		targets = apply_module_timings(targets, load_module_timings(timings_path))
 	if shard is not None:
@@ -893,14 +983,12 @@ def run_parallel(
 
 		try:
 			target_apps = sorted({t.app for t in targets})
-			preseed_apps = (
-				target_apps
-				if target_apps == ["frappe"]
-				and not lightmode
+			runs_before_tests = (
+				not lightmode
 				and not skip_before_tests
 				and (not selected_categories or "integration" in {c.lower() for c in selected_categories})
-				else None
 			)
+			is_frappe_only = target_apps == ["frappe"]
 			provision_worker_sites(
 				site,
 				min(workers, len(targets)),
@@ -909,7 +997,9 @@ def run_parallel(
 				tmp_dir,
 				worker_sites,
 				root_creds,
-				preseed_apps=preseed_apps,
+				# Another app's hooks can also set up the process, so its workers run them again.
+				preseed_apps=target_apps if runs_before_tests else None,
+				seed_modules=None if is_frappe_only else [t.module for t in targets],
 			)
 			click.secho(
 				f"Running {len(targets)} test modules across {len(worker_sites)} workers",
@@ -936,7 +1026,7 @@ def run_parallel(
 					verbose=verbose,
 					tests=list(tests),
 					failfast=failfast,
-					skip_before_tests=skip_before_tests or bool(preseed_apps),
+					skip_before_tests=skip_before_tests or (is_frappe_only and runs_before_tests),
 					selected_categories=list(selected_categories or ()),
 					lightmode=lightmode,
 					test_service=test_service.cli_name if test_service is not None else None,

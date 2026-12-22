@@ -504,6 +504,11 @@ def run_tests(
 		click.secho("Simply remove the flag.", fg="green")
 		return
 
+	if workers is None and not (debug or profile or case or context.force):
+		from frappe.testing.parallel import default_worker_count
+
+		workers = default_worker_count()
+
 	if workers is not None and workers > 1:
 		if debug or profile:
 			raise click.UsageError("--debug and --profile cannot be used with parallel test execution.")

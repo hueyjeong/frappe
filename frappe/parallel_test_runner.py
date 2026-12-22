@@ -28,6 +28,8 @@ TEST_WEIGHT_OVERRIDES = {
 
 
 class ParallelTestRunner:
+	is_orchestrated = False
+
 	def __init__(
 		self,
 		app,
@@ -56,10 +58,45 @@ class ParallelTestRunner:
 		self.setup_test_file_list()
 
 	def setup_and_run(self):
+		if self.run_in_workers():
+			return
 		self.setup_test_site()
 		self.run_tests()
 		self.retry_failed()
 		self.print_result()
+
+	def run_in_workers(self) -> bool:
+		"""Run this build's test files in local worker processes. False when one process runs them."""
+		from frappe.testing.parallel import (
+			ModuleTarget,
+			default_worker_count,
+			get_active_coverage,
+			run_parallel,
+		)
+
+		workers = default_worker_count()
+		if workers < 2 or self.dry_run or self.is_orchestrated:
+			return False
+		app_root = os.path.dirname(frappe.get_app_path(self.app))
+		targets = [
+			ModuleTarget(
+				app=self.app,
+				module=os.path.relpath(os.path.join(*test), app_root).removesuffix(".py").replace(os.sep, "."),
+				size=self.get_test_weight(test),
+			)
+			for test in self.test_file_list
+		]
+		targets.sort(key=lambda target: (-target.size, target.module))
+		return run_parallel(
+			site=self.site,
+			workers=workers,
+			app=self.app,
+			targets=targets,
+			lightmode=self.lightmode,
+			failfast=self.failfast,
+			retries=self.retries,
+			coverage=get_active_coverage() is not None,
+		)
 
 	def setup_test_site(self):
 		frappe.init(self.site)
@@ -289,6 +326,8 @@ class ParallelTestWithOrchestrator(ParallelTestRunner):
 	- get-next-test-spec (<build_id>, <instance_id>)
 	- test-completed (<build_id>, <instance_id>)
 	"""
+
+	is_orchestrated = True
 
 	def __init__(self, app, site):
 		self.orchestrator_url = os.environ.get("ORCHESTRATOR_URL")
