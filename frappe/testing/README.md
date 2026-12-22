@@ -30,7 +30,7 @@ from frappe.testing import TestConfig, TestRunner, discover_all_tests
 
 config = TestConfig(failfast=True, verbose=2)
 runner = TestRunner(cfg=config)
-discover_all_tests(['my_app'], runner)
+discover_all_tests(["my_app"], runner)
 runner.run()
 ```
 

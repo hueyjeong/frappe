@@ -128,6 +128,11 @@ class TestDocument(IntegrationTestCase):
 		self.assertEqual(d.send_reminder, 1)
 		return d
 
+	def test_insert_leaves_no_entry_in_currently_saving(self):
+		before = list(frappe.flags.currently_saving)
+		frappe.get_doc(doctype="ToDo", description="test").insert()
+		self.assertEqual(frappe.flags.currently_saving, before)
+
 	def test_submittable_insert(self):
 		doctype_name = "Test Document Submittable"
 		if frappe.db.exists("DocType", doctype_name):

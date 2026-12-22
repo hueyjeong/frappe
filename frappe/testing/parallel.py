@@ -578,19 +578,24 @@ def _clone_throwaway_worker_sites(
 ) -> None:
 	"""Give each worker a copy of the whole database server, made by `command <count>`, which prints
 	a line with a JSON list of the site config of each copy. The owner of that server also stops the copies."""
-	source_config, merged = _load_source_configs(live_sites_path, source_site)
+	source_config, _merged = _load_source_configs(live_sites_path, source_site)
 	result = subprocess.run([*command, str(count)], stdout=subprocess.PIPE, text=True, check=True)
 	servers = json.loads(next(line for line in result.stdout.splitlines() if line.startswith("[")))
 	for index, server in enumerate(servers, start=2):
-		config = {**source_config, **server}
 		# Cache keys start with the database name, which is the same in every copy.
-		if redis_cache := merged.get("redis_cache"):
-			config["redis_cache"] = f"{redis_cache.rstrip('/')}/{index}"
+		redis_url, redis_process = _start_ephemeral_redis()
+		config = {**source_config, **server, "redis_cache": redis_url}
 		target_site, _dir = _create_worker_site_skeleton(
 			live_sites_path, temp_sites_dir, source_site, index, config
 		)
 		worker_sites.append(
-			WorkerSite(name=target_site, sites_path=temp_sites_dir, db_type="mariadb", is_ephemeral=True)
+			WorkerSite(
+				name=target_site,
+				sites_path=temp_sites_dir,
+				db_type="mariadb",
+				is_ephemeral=True,
+				redis_process=redis_process,
+			)
 		)
 
 

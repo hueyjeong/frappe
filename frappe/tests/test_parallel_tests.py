@@ -30,6 +30,7 @@ from frappe.testing.parallel import (
 	apply_module_timings,
 	cleanup_worker_sites,
 	clone_sqlite_worker_site,
+	default_worker_count,
 	discover_app_test_modules,
 	discover_doctype_test_modules,
 	load_module_list,
@@ -319,6 +320,52 @@ class TestParallelTests(UnitTestCase):
 				self.assertTrue(all(ws.db_user is None for ws in pg_workers[1:]))
 				cleanup_worker_sites(pg_workers, sites_path, "pg1.local", root_creds=pg_creds)
 				self.assertEqual(fake_pg_drop.call_count, 2)
+
+	def test_default_workers_need_ci_and_a_way_to_copy_the_site(self):
+		def count(conf: dict, environment: dict) -> int:
+			with (
+				patch.dict(os.environ, environment, clear=True),
+				patch.object(frappe, "get_site_config", return_value=frappe._dict(conf)),
+				patch("frappe.testing.parallel.available_cpus", return_value=4),
+			):
+				return default_worker_count("test.local")
+
+		ci = {"GITHUB_ACTIONS": "true"}
+		self.assertEqual(count({"root_password": "root"}, ci), 4)
+		self.assertEqual(count({"test_database_clone_command": ["clone"]}, ci), 4)
+		self.assertEqual(count({}, ci), 1)
+		self.assertEqual(count({"root_password": "root"}, {}), 1)
+		self.assertEqual(count({}, {"FRAPPE_TEST_WORKERS": "3"}), 3)
+
+	def test_throwaway_server_is_copied_and_a_seeded_database_is_not_seeded_again(self):
+		with tempfile.TemporaryDirectory() as tmp:
+			root = Path(tmp)
+			sites_path, temp_sites = root / "sites", root / "temp_sites"
+			copies = [{"db_socket": f"/tmp/{index}.sock"} for index in (1, 2)]
+			script = f"import sys; print('log'); print({json.dumps(json.dumps(copies))}); print('Done')"
+			config = {
+				"db_name": "m1",
+				"allow_tests": True,
+				"db_socket": "/tmp/0.sock",
+				"test_database_clone_command": [sys.executable, "-c", script],
+				"test_database_is_seeded": 1,
+			}
+			_make_site(sites_path, "test.local", config)
+			workers: list[WorkerSite] = []
+			redis = ("redis://127.0.0.1:14000", MagicMock())
+			with (
+				patch("frappe.testing.parallel._start_ephemeral_redis", return_value=redis),
+				patch("frappe.testing.parallel._run_seed_process") as seed,
+			):
+				provision_worker_sites(
+					"test.local", 3, sites_path, temp_sites, root, workers, {}, seed_modules=["app.test_a"]
+				)
+			seed.assert_not_called()
+			sockets = [
+				json.loads((temp_sites / worker.name / "site_config.json").read_text())["db_socket"]
+				for worker in workers[1:]
+			]
+			self.assertEqual(sockets, ["/tmp/1.sock", "/tmp/2.sock"])
 
 	def test_filter_mariadb_dump_strips_sandbox_and_definer(self):
 		src = io.BytesIO(
