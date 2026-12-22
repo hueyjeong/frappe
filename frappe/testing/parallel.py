@@ -564,13 +564,17 @@ def _clone_throwaway_worker_sites(
 	worker_sites: list[WorkerSite],
 ) -> None:
 	"""Give each worker a copy of the whole database server, made by `command <count>`, which prints
-	one JSON object of site config per copy. The owner of that server also stops the copies."""
-	source_config, _merged = _load_source_configs(live_sites_path, source_site)
+	a JSON list with the site config of each copy. The owner of that server also stops the copies."""
+	source_config, merged = _load_source_configs(live_sites_path, source_site)
 	result = subprocess.run([*command, str(count)], stdout=subprocess.PIPE, text=True, check=True)
 	servers = json.loads(result.stdout.strip().splitlines()[-1])
 	for index, server in enumerate(servers, start=2):
+		config = {**source_config, **server}
+		# Cache keys start with the database name, which is the same in every copy.
+		if redis_cache := merged.get("redis_cache"):
+			config["redis_cache"] = f"{redis_cache.rstrip('/')}/{index}"
 		target_site, _dir = _create_worker_site_skeleton(
-			live_sites_path, temp_sites_dir, source_site, index, {**source_config, **server}
+			live_sites_path, temp_sites_dir, source_site, index, config
 		)
 		worker_sites.append(
 			WorkerSite(name=target_site, sites_path=temp_sites_dir, db_type="mariadb", is_ephemeral=True)
@@ -709,7 +713,9 @@ def provision_worker_sites(
 	if extra <= 0:
 		return worker_sites
 
-	if seed_modules:
+	if conf.get("test_database_is_seeded"):
+		pass  # The site was provisioned with these records.
+	elif seed_modules:
 		_run_seed_process(primary_site, sites_path, seed_modules, preseed_apps or [])
 	elif preseed_apps:
 		_preseed_test_database(primary_site, sites_path, preseed_apps)
