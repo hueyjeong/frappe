@@ -2,7 +2,8 @@
 
 Test suites clear the whole cache around every test, and rebuilding the metas a test needs can take
 longer than the test. Here a rebuild first checksums the rows a meta is made of, and reuses the
-last meta built from the same rows."""
+last meta built from the same rows. The checksum is skipped while this process, which is taken to be
+the only one that changes metas, has not written to those rows."""
 
 import pickle
 import re
@@ -31,7 +32,7 @@ _watch: "WriteWatch | None" = None
 
 
 class WriteWatch:
-	"""Knows when a statement of this process may have changed the rows metas are made of."""
+	"""Counts the times that a statement of this process may have changed the rows metas are made of."""
 
 	def __init__(self):
 		self.generation = 0
@@ -57,19 +58,12 @@ class WriteWatch:
 			self.has_uncommitted = True
 
 
-def enable(is_only_writer: bool = False) -> None:
-	"""Reuse metas for the rest of this process. Only MariaDB is supported.
-
-	When no other process writes to the database, most checksums are skipped too."""
-	meta.load_meta = load_meta
-	if is_only_writer:
-		_watch_writes()
-
-
-def _watch_writes() -> None:
+def enable() -> None:
+	"""Reuse metas for the rest of this process. Only MariaDB is supported."""
 	from frappe.database.database import Database
 
 	global _watch
+	meta.load_meta = load_meta
 	_watch = WriteWatch()
 	execute_query = Database.execute_query
 

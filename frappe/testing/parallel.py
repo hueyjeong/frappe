@@ -1283,8 +1283,7 @@ def run_worker(spec: WorkerSpec, coverage_started: bool = False) -> int:
 			_clear_test_log()
 			if spec.app and spec.app != "frappe":
 				# Framework tests also change what a meta is made of by patching code.
-				# Only the first worker runs on the site that the bench serves.
-				meta_cache.enable(is_only_writer=spec.worker_id > 0)
+				meta_cache.enable()
 			_initialize_test_environment(spec.site, test_config)
 			env_initialized = True
 
