@@ -577,10 +577,10 @@ def _clone_throwaway_worker_sites(
 	worker_sites: list[WorkerSite],
 ) -> None:
 	"""Give each worker a copy of the whole database server, made by `command <count>`, which prints
-	a JSON list with the site config of each copy. The owner of that server also stops the copies."""
+	a line with a JSON list of the site config of each copy. The owner of that server also stops the copies."""
 	source_config, merged = _load_source_configs(live_sites_path, source_site)
 	result = subprocess.run([*command, str(count)], stdout=subprocess.PIPE, text=True, check=True)
-	servers = json.loads(result.stdout.strip().splitlines()[-1])
+	servers = json.loads(next(line for line in result.stdout.splitlines() if line.startswith("[")))
 	for index, server in enumerate(servers, start=2):
 		config = {**source_config, **server}
 		# Cache keys start with the database name, which is the same in every copy.
