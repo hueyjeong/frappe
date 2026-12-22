@@ -621,21 +621,14 @@ def _clone_throwaway_worker_sites(
 	source_config, _merged = _load_source_configs(live_sites_path, source_site)
 	result = subprocess.run([*command, str(count)], stdout=subprocess.PIPE, text=True, check=True)
 	servers = json.loads(next(line for line in result.stdout.splitlines() if line.startswith("[")))
-	for index, server in enumerate(servers, start=2):
-		# Cache keys start with the database name, which is the same in every copy.
-		redis_url, redis_process = _start_ephemeral_redis()
-		config = {**source_config, **server, "redis_cache": redis_url}
+	# No worker uses the site itself: background jobs and requests of its bench would interfere.
+	worker_sites.clear()
+	for index, server in enumerate(servers, start=1):
 		target_site, _dir = _create_worker_site_skeleton(
-			live_sites_path, temp_sites_dir, source_site, index, config
+			live_sites_path, temp_sites_dir, source_site, index, {**source_config, **server}
 		)
 		worker_sites.append(
-			WorkerSite(
-				name=target_site,
-				sites_path=temp_sites_dir,
-				db_type="mariadb",
-				is_ephemeral=True,
-				redis_process=redis_process,
-			)
+			WorkerSite(name=target_site, sites_path=temp_sites_dir, db_type="mariadb", is_ephemeral=True)
 		)
 
 
@@ -712,7 +705,10 @@ def seed_from_imports(site: str, modules: list[str], before_tests_apps: list[str
 	`before_tests` hooks, and those that test modules create when they are imported."""
 	from frappe.testing import meta_cache
 	from frappe.tests.utils import set_test_password_rounds, toggle_test_mode
+	from frappe.tests.utils.generators import _clear_test_log
 
+	frappe.init(site)
+	_clear_test_log()
 	if before_tests_apps:
 		_preseed_test_database(site, Path("."), before_tests_apps)
 	frappe.init(site)
@@ -787,7 +783,7 @@ def provision_worker_sites(
 		)
 	elif db_type == "mariadb" and (clone_command := conf.get("test_database_clone_command")):
 		_clone_throwaway_worker_sites(
-			sites_path, temp_sites_dir, primary_site, clone_command, extra, worker_sites
+			sites_path, temp_sites_dir, primary_site, clone_command, workers, worker_sites
 		)
 	elif db_type == "mariadb":
 		_clone_mariadb_worker_sites(

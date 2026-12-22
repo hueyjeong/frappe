@@ -4,7 +4,7 @@ from collections.abc import Callable
 from functools import lru_cache, wraps
 from inspect import _empty, isclass
 from types import EllipsisType
-from typing import TYPE_CHECKING, ForwardRef, Literal, TypeVar, Union, get_origin, get_type_hints
+from typing import TYPE_CHECKING, ForwardRef, Literal, TypeVar, Union, get_args, get_origin, get_type_hints
 
 from annotationlib import Format
 
@@ -116,10 +116,23 @@ def TypeAdapter(type_):
 def get_resolved_annotations(func: Callable) -> dict:
 	"""Evaluate string annotations; unresolvable ones are kept as `ForwardRef`."""
 	try:
-		return get_type_hints(func, include_extras=True, format=Format.FORWARDREF)
+		annotations = get_type_hints(func, include_extras=True, format=Format.FORWARDREF)
 	except SyntaxError:
 		# a string annotation that isn't an expression, e.g. `x: "free text"`, is skipped
 		return func.__annotations__
+	if "freezegun" in sys.modules:
+		return {name: get_unfrozen_type(annotation) for name, annotation in annotations.items()}
+	return annotations
+
+
+def get_unfrozen_type(annotation):
+	"""The annotation with the real types that a test's frozen clock replaced: the annotations of a
+	function are cached for longer than the clock is frozen."""
+	if isclass(annotation) and annotation.__module__ == "freezegun.api":
+		return annotation.__mro__[1]
+	args = get_args(annotation)
+	real_args = tuple(get_unfrozen_type(arg) for arg in args)
+	return annotation if real_args == args else get_origin(annotation)[real_args]
 
 
 def has_forward_ref(annotation) -> bool:

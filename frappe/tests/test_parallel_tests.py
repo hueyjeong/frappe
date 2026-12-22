@@ -370,7 +370,7 @@ class TestParallelTests(UnitTestCase):
 		with tempfile.TemporaryDirectory() as tmp:
 			root = Path(tmp)
 			sites_path, temp_sites = root / "sites", root / "temp_sites"
-			copies = [{"db_socket": f"/tmp/{index}.sock"} for index in (1, 2)]
+			copies = [{"db_socket": f"/tmp/{index}.sock"} for index in (1, 2, 3)]
 			script = f"import sys; print('log'); print({json.dumps(json.dumps(copies))}); print('Done')"
 			config = {
 				"db_name": "m1",
@@ -392,9 +392,9 @@ class TestParallelTests(UnitTestCase):
 			seed.assert_not_called()
 			sockets = [
 				json.loads((temp_sites / worker.name / "site_config.json").read_text())["db_socket"]
-				for worker in workers[1:]
+				for worker in workers
 			]
-			self.assertEqual(sockets, ["/tmp/1.sock", "/tmp/2.sock"])
+			self.assertEqual(sockets, ["/tmp/1.sock", "/tmp/2.sock", "/tmp/3.sock"])
 
 	def test_filter_mariadb_dump_strips_sandbox_and_definer(self):
 		src = io.BytesIO(

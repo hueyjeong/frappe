@@ -2458,6 +2458,20 @@ class TestRounding(IntegrationTestCase):
 
 
 class TestArgumentTypingValidations(IntegrationTestCase):
+	def test_types_first_resolved_under_a_frozen_clock(self):
+		import datetime
+
+		@validate_argument_types
+		def get_date(date: str | datetime.date | None, dates: list[datetime.date] | None = None):
+			return date, dates
+
+		with self.freeze_time("2026-01-01"):
+			get_date(None)
+		self.assertEqual(
+			get_date(datetime.date(2026, 1, 2), ["2026-01-03"]),
+			(datetime.date(2026, 1, 2), [datetime.date(2026, 1, 3)]),
+		)
+
 	def test_validate_argument_types(self):
 		from unittest.mock import AsyncMock, MagicMock, Mock
 
