@@ -1346,6 +1346,8 @@ Object.assign(frappe.utils, {
 			return number_systems.indian;
 		} else if (country == "Nepal") {
 			return number_systems.nepalese;
+		} else if (country == "Korea, Republic of") {
+			return number_systems.korean;
 		} else {
 			return number_systems.default;
 		}
