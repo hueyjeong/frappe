@@ -5035,7 +5035,7 @@ msgstr "권한 부여"
 #: frappe/integrations/doctype/oauth_authorization_code/oauth_authorization_code.json:49
 #: frappe/integrations/doctype/oauth_client/oauth_client.json:107
 msgid "Authorization Code"
-msgstr "인증 코드"
+msgstr "권한 부여 코드"
 
 #: frappe/integrations/oauth2.py:98
 msgid "Authorization POST requests must use application/x-www-form-urlencoded"
@@ -5044,7 +5044,7 @@ msgstr "권한 부여 POST 요청은 application/x-www-form-urlencoded를 사용
 #. Label of the authorization_uri (Small Text) field in DocType 'Connected App'
 #: frappe/integrations/doctype/connected_app/connected_app.json:100
 msgid "Authorization URI"
-msgstr "인증 URI"
+msgstr "권한 부여 URI"
 
 #: frappe/templates/includes/oauth_confirmation.html:27
 #, python-brace-format
@@ -7094,12 +7094,12 @@ msgstr "분류"
 #. Label of the category_description (Text) field in DocType 'Help Category'
 #: frappe/website/doctype/help_category/help_category.json:26
 msgid "Category Description"
-msgstr "카테고리 설명"
+msgstr "분류 설명"
 
 #. Label of the category_name (Data) field in DocType 'Help Category'
 #: frappe/website/doctype/help_category/help_category.json:19
 msgid "Category Name"
-msgstr "카테고리 이름"
+msgstr "분류 이름"
 
 #. Description of the 'Notification Type' (Link) field in DocType
 #. 'Notification'
@@ -9920,7 +9920,7 @@ msgstr "군/구"
 #: frappe/public/js/frappe/utils/number_systems.js:45
 msgctxt "Number system"
 msgid "Cr"
-msgstr "Cr"
+msgstr "천만"
 
 #. Label of the create (Check) field in DocType 'Custom DocPerm'
 #. Label of the create (Check) field in DocType 'DocPerm'
@@ -11394,7 +11394,7 @@ msgstr "기본 이메일 템플릿"
 
 #: frappe/email/doctype/email_account/email_account_list.js:30
 msgid "Default Inbox"
-msgstr "기본 받은 편지함"
+msgstr "기본 받은 메일함"
 
 #. Label of the default_incoming (Check) field in DocType 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json:255
@@ -11460,7 +11460,7 @@ msgstr "기본 발신"
 
 #: frappe/email/doctype/email_account/email_account_list.js:24
 msgid "Default Sending and Inbox"
-msgstr "기본 발신 및 받은 편지함"
+msgstr "기본 발신 및 받은 메일함"
 
 #. Label of the sort_field (Data) field in DocType 'DocType'
 #: frappe/core/doctype/doctype/doctype.json:354
@@ -14659,7 +14659,7 @@ msgstr "이메일 주소"
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:328
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:329
 msgid "Email Inbox"
-msgstr "받은 편지함"
+msgstr "받은 메일함"
 
 #: frappe/public/js/frappe/form/web_form_request.js:48
 msgid "Email Link"
@@ -15316,7 +15316,7 @@ msgstr "스케줄러를 사용하도록 설정했습니다"
 #: frappe/email/doctype/email_account/email_account.py:1126
 #, python-brace-format
 msgid "Enabled email inbox for user {0}"
-msgstr "사용자 {0}의 이메일 받은 편지함을 사용하도록 설정했습니다"
+msgstr "사용자 {0}의 이메일 받은 메일함을 사용하도록 설정했습니다"
 
 #. Description of the 'Is Calendar and Gantt' (Check) field in DocType
 #. 'DocType'
@@ -16914,7 +16914,7 @@ msgstr "{0} 필드를 찾을 수 없습니다."
 #: frappe/email/doctype/notification/notification.py:626
 #, python-brace-format
 msgid "Field {0} on document {1} is neither a Mobile number field nor a Customer or User link"
-msgstr "문서 {1}의 {0} 필드는 휴대폰 번호 필드도 아니고 고객 또는 사용자 링크도 아닙니다"
+msgstr "문서 {1}의 {0} 필드는 휴대전화 번호 필드도 아니고 고객 또는 사용자 링크도 아닙니다"
 
 #. Label of the fieldname (Data) field in DocType 'Data Import Value Mapping'
 #. Label of the fieldname (Data) field in DocType 'Report Column'
@@ -19805,7 +19805,7 @@ msgstr "도움말 문서"
 #: frappe/website/doctype/help_category/help_category.json:52
 #: frappe/website/workspace/website/website.json:79
 msgid "Help Category"
-msgstr "도움말 카테고리"
+msgstr "도움말 분류"
 
 #. Label of the help_dropdown (Table) field in DocType 'Navbar Settings'
 #: frappe/core/doctype/navbar_settings/navbar_settings.json:33
@@ -19960,7 +19960,7 @@ msgstr "버튼 숨기기"
 #: frappe/core/doctype/doctype/doctype.json:290
 #: frappe/custom/doctype/customize_form/customize_form.json:121
 msgid "Hide Copy"
-msgstr "복사 숨기기"
+msgstr "복제 숨기기"
 
 #. Label of the hide_custom (Check) field in DocType 'Workspace'
 #: frappe/desk/doctype/workspace/workspace.json:121
@@ -20599,7 +20599,7 @@ msgstr "소유자 조건"
 
 #: frappe/core/page/permission_manager/permission_manager_help.html:92
 msgid "If a Role does not have access at Level 0, then higher levels are meaningless."
-msgstr "역할에 수준 0 접근 권한이 없으면 그보다 높은 수준의 권한은 의미가 없습니다."
+msgstr "역할에 레벨 0 접근 권한이 없으면 그보다 높은 레벨의 권한은 의미가 없습니다."
 
 #. Description of the 'Disable Prepared Report Automation' (Check) field in
 #. DocType 'Report'
@@ -20775,7 +20775,7 @@ msgstr "등록된 이메일이면 다운로드 링크를 보내 드립니다."
 
 #: frappe/core/doctype/user/user.py:1300
 msgid "If this email is registered with us, we have sent password reset instructions to it. Please check your inbox."
-msgstr "등록된 이메일이면 비밀번호 재설정 안내 메일을 보냈습니다. 받은 편지함을 확인하세요."
+msgstr "등록된 이메일이면 비밀번호 재설정 안내 메일을 보냈습니다. 받은 메일함을 확인하세요."
 
 #: frappe/templates/emails/administrator_logged_in.html:5
 msgid "If this was you:"
@@ -21348,17 +21348,17 @@ msgstr "비활성"
 #: frappe/desk/doctype/form_tour/form_tour.json:154
 #: frappe/email/doctype/email_account/email_account_list.js:36
 msgid "Inbox"
-msgstr "받은 편지함"
+msgstr "받은 메일함"
 
 #. Name of a role
 #: frappe/core/doctype/communication/communication.json:421
 #: frappe/email/doctype/email_account/email_account.json:788
 msgid "Inbox User"
-msgstr "받은 편지함 사용자"
+msgstr "받은 메일함 사용자"
 
 #: frappe/public/js/frappe/list/base_list.js:1470
 msgid "Inbox View"
-msgstr "받은 편지함 보기"
+msgstr "받은 메일함 보기"
 
 #. Label of the include_name_field (Check) field in DocType 'Form Tour'
 #: frappe/desk/doctype/form_tour/form_tour.json:98
@@ -21801,7 +21801,7 @@ msgstr "에이전트가 특정 작업에 사용할 수 있는 지침입니다."
 #: frappe/permissions.py:891
 #, python-brace-format
 msgid "Insufficient Permission Level for {0}"
-msgstr "{0}의 권한 수준이 부족합니다"
+msgstr "{0}의 권한 레벨이 부족합니다"
 
 #: frappe/database/query.py:1443
 #, python-brace-format
@@ -23855,7 +23855,7 @@ msgstr "LDAP 중간 이름 필드"
 #. Label of the ldap_mobile_field (Data) field in DocType 'LDAP Settings'
 #: frappe/integrations/doctype/ldap_settings/ldap_settings.json:137
 msgid "LDAP Mobile Field"
-msgstr "LDAP 휴대폰 필드"
+msgstr "LDAP 휴대전화 필드"
 
 #: frappe/integrations/doctype/ldap_settings/ldap_settings.py:163
 msgid "LDAP Not Installed"
@@ -24676,7 +24676,7 @@ msgstr "레벨"
 
 #: frappe/core/page/permission_manager/permission_manager.js:517
 msgid "Level 0 is for document level permissions, higher levels for field level permissions."
-msgstr "수준 0은 문서 수준 권한이고, 그보다 높은 수준은 필드 수준 권한입니다."
+msgstr "레벨 0은 문서 수준 권한이고, 그보다 높은 레벨은 필드 수준 권한입니다."
 
 #: frappe/public/js/frappe/file_uploader/FileUploader.vue:94
 #: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:385
@@ -26654,7 +26654,7 @@ msgstr "휴대전화 번호"
 #. Label of a field in the edit-profile Web Form
 #: frappe/core/web_form/edit_profile/edit_profile.json:127
 msgid "Mobile Number"
-msgstr "휴대폰 번호"
+msgstr "휴대전화 번호"
 
 #. Label of the modal_trigger (Check) field in DocType 'Form Tour Step'
 #: frappe/desk/doctype/form_tour_step/form_tour_step.json:205
@@ -27142,11 +27142,11 @@ msgstr "강조된 영역 안을 클릭하면 다음 단계로 이동합니다."
 
 #: frappe/public/js/frappe/views/treeview.js:546
 msgid "Move to..."
-msgstr "다음으로 이동..."
+msgstr "다른 위치로 이동..."
 
 #: frappe/public/js/frappe/data_import/import_tree_preview.js:497
 msgid "Move to…"
-msgstr "다음으로 이동…"
+msgstr "다른 위치로 이동…"
 
 #: frappe/public/js/frappe/views/treeview.js:648
 #, python-brace-format
@@ -27178,7 +27178,7 @@ msgstr "부인"
 
 #: frappe/desk/page/setup_wizard/install_fixtures.py:44
 msgid "Ms"
-msgstr "씨"
+msgstr "씨(여성)"
 
 #: frappe/core/page/component_explorer/component_explorer.js:973
 msgid "Multiple actions (create button + docs link)"
@@ -29589,7 +29589,7 @@ msgstr "알림 수신자:"
 #: frappe/email/doctype/notification/notification.py:622
 #, python-brace-format
 msgid "Notification: customer {0} has no Mobile number set"
-msgstr "알림: 고객 {0}의 휴대폰 번호가 설정되어 있지 않습니다"
+msgstr "알림: 고객 {0}의 휴대전화 번호가 설정되어 있지 않습니다"
 
 #: frappe/email/doctype/notification/notification.py:608
 #, python-brace-format
@@ -29599,7 +29599,7 @@ msgstr "알림: 문서 {0}에 {1} 번호가 설정되어 있지 않습니다(필
 #: frappe/email/doctype/notification/notification.py:617
 #, python-brace-format
 msgid "Notification: user {0} has no Mobile number set"
-msgstr "알림: 사용자 {0}의 휴대폰 번호가 설정되어 있지 않습니다"
+msgstr "알림: 사용자 {0}의 휴대전화 번호가 설정되어 있지 않습니다"
 
 #. Label of the notifications (Check) field in DocType 'User'
 #. Label of the notifications_tab (Tab Break) field in DocType 'Event'
@@ -30359,7 +30359,7 @@ msgstr "양식 사용자 지정에서는 표준 DocType만 수정할 수 있습�
 
 #: frappe/model/delete_doc.py:296
 msgid "Only the Administrator can delete a standard DocType."
-msgstr "표준 DocType은 Administrator만 삭제할 수 있습니다."
+msgstr "표준 DocType은 최고 관리자(Administrator)만 삭제할 수 있습니다."
 
 #: frappe/desk/form/assign_to.py:223
 msgid "Only the assignee can complete this to-do."
@@ -31940,7 +31940,7 @@ msgstr "권한 레벨"
 
 #: frappe/core/page/permission_manager/permission_manager_help.html:89
 msgid "Permission Levels"
-msgstr "권한 수준"
+msgstr "권한 레벨"
 
 #. Name of a DocType
 #: frappe/core/doctype/permission_log/permission_log.json:129
@@ -32037,11 +32037,11 @@ msgstr "권한은 역할과 문서 유형(DocType)별로 읽기, 쓰기, 생성,
 
 #: frappe/core/page/permission_manager/permission_manager_help.html:93
 msgid "Permissions at higher levels are Field Level permissions. All Fields have a Permission Level set against them and the rules defined at that permissions apply to the field. This is useful in case you want to hide or make certain field read-only for certain Roles."
-msgstr "높은 수준의 권한은 필드 수준 권한입니다. 모든 필드에는 권한 수준이 지정되어 있으며, 해당 수준에 정의된 규칙이 필드에 적용됩니다. 특정 역할에게 일부 필드를 숨기거나 읽기 전용으로 설정할 때 유용합니다."
+msgstr "높은 레벨의 권한은 필드 수준 권한입니다. 모든 필드에는 권한 레벨이 지정되어 있으며, 해당 레벨에 정의된 규칙이 필드에 적용됩니다. 특정 역할에게 일부 필드를 숨기거나 읽기 전용으로 설정할 때 유용합니다."
 
 #: frappe/core/page/permission_manager/permission_manager_help.html:91
 msgid "Permissions at level 0 are Document Level permissions, i.e. they are primary for access to the document."
-msgstr "수준 0 권한은 문서 수준 권한으로, 문서에 접근하기 위한 기본 권한입니다."
+msgstr "레벨 0 권한은 문서 수준 권한으로, 문서에 접근하기 위한 기본 권한입니다."
 
 #: frappe/public/js/frappe/form/doctype_settings/tabs/roles.js:214
 msgid "Permissions for this document have been customized."
@@ -33293,7 +33293,7 @@ msgstr "기본 이메일"
 
 #: frappe/public/js/frappe/form/templates/contact_list.html:36
 msgid "Primary Mobile"
-msgstr "기본 휴대폰"
+msgstr "기본 휴대전화"
 
 #: frappe/public/js/frappe/form/templates/contact_list.html:30
 msgid "Primary Phone"
@@ -34596,7 +34596,7 @@ msgstr "수신"
 
 #: frappe/public/js/frappe/ui/user_settings_dialog.js:301
 msgid "Receive a copy of every email you send in your inbox."
-msgstr "보내는 모든 이메일의 사본을 받은 편지함으로 받습니다."
+msgstr "보내는 모든 이메일의 사본을 받은 메일함으로 받습니다."
 
 #. Description of the 'Email me for these notification types' (Table
 #. MultiSelect) field in DocType 'Notification Settings'
@@ -36377,7 +36377,7 @@ msgstr "응답 유형"
 
 #: frappe/public/js/frappe/ui/notifications/notifications.js:534
 msgid "Rest of the day"
-msgstr "이후 종일"
+msgstr "자정까지"
 
 #: frappe/core/doctype/deleted_document/deleted_document.js:11
 #: frappe/core/doctype/deleted_document/deleted_document_list.js:48
@@ -36995,7 +36995,7 @@ msgstr "행 번호"
 #: frappe/core/doctype/doctype/doctype.py:1975
 #, python-brace-format
 msgid "Row # {0}: Non administrator user can not set the role {1} to the custom doctype"
-msgstr "행 # {0}: 관리자가 아닌 사용자는 사용자 지정 DocType에 역할 {1}을(를) 설정할 수 없습니다"
+msgstr "행 # {0}: 최고 관리자(Administrator)가 아닌 사용자는 사용자 지정 DocType에 역할 {1}을(를) 설정할 수 없습니다"
 
 #: frappe/public/js/frappe/ui/side_panel.js:692
 #, python-brace-format
@@ -37214,7 +37214,7 @@ msgstr "규칙 조건"
 
 #: frappe/permissions.py:713
 msgid "Rule for this doctype, role, permlevel and if-owner combination already exists."
-msgstr "이 DocType, 역할, 권한 수준, 작성자 한정 조합의 규칙이 이미 있습니다."
+msgstr "이 DocType, 역할, 권한 레벨, 작성자 한정 조합의 규칙이 이미 있습니다."
 
 #. Group in DocType's connections
 #: frappe/core/doctype/doctype/doctype.json:807
@@ -42861,7 +42861,7 @@ msgstr "{0} 확정 중"
 
 #: frappe/public/js/frappe/ui/components/button.js:35
 msgid "Submitting..."
-msgstr "제출 중..."
+msgstr "확정 중..."
 
 #: frappe/public/js/frappe/form/controls/text_editor.js:325
 msgid "Subscript"
@@ -44931,7 +44931,7 @@ msgstr "이름을 설정하는 중 오류가 발생했습니다. 관리자에게
 #. 'Navbar Settings'
 #: frappe/core/doctype/navbar_settings/navbar_settings.json:52
 msgid "These announcements will appear inside an alert below the Navbar."
-msgstr "이 공지는 상단 메뉴 아래의 알림 영역에 표시됩니다."
+msgstr "이 공지는 내비게이션 바 아래의 알림 영역에 표시됩니다."
 
 #: frappe/desk/doctype/tag/tag.py:48
 #, python-brace-format
@@ -48503,7 +48503,7 @@ msgstr "사용자가 변경을 요청함"
 #. DocType 'System Settings'
 #: frappe/core/doctype/system_settings/system_settings.json:275
 msgid "User can login using Email id or Mobile number"
-msgstr "이메일 주소나 휴대폰 번호로 로그인할 수 있습니다"
+msgstr "이메일 주소나 휴대전화 번호로 로그인할 수 있습니다"
 
 #. Description of the 'Allow Login using User Name' (Check) field in DocType
 #. 'System Settings'
@@ -50095,12 +50095,12 @@ msgstr "문서를 이메일로 보낼 때 PDF를 커뮤니케이션에 저장합
 #. DocType 'System Settings'
 #: frappe/core/doctype/system_settings/system_settings.json:598
 msgid "When uploading files, force the use of the web-based image capture. If this is unchecked, the default behavior is to use the mobile native camera when use from a mobile is detected."
-msgstr "파일을 업로드할 때 항상 웹 기반 카메라로 촬영합니다. 선택하지 않으면 휴대폰에서는 기본 카메라 앱을 사용합니다."
+msgstr "파일을 업로드할 때 항상 웹 기반 카메라로 촬영합니다. 선택하지 않으면 휴대전화에서는 기본 카메라 앱을 사용합니다."
 
 #: flow/harness/ui/core/src/components/SettingsSkills.vue:19
 #: frappe/public/js/frappe/ui/filters/filter_list.js:803
 msgid "Where"
-msgstr "대상"
+msgstr "위치"
 
 #. Description of the 'URL' (Data) field in DocType 'Dock Item'
 #: frappe/desk/doctype/dock_item/dock_item.json:38
@@ -50846,7 +50846,7 @@ msgstr "내가 {0}에 1행을 추가했습니다"
 #, python-brace-format
 msgctxt "Form timeline"
 msgid "You added tag {0}"
-msgstr "태그 {0}을(를) 추가했습니다"
+msgstr "내가 태그 {0}을(를) 추가했습니다"
 
 #: frappe/public/js/frappe/form/footer/version_timeline_content_builder.js:246
 #, python-brace-format
@@ -51135,7 +51135,7 @@ msgstr "보고서 필터를 변경해 보세요."
 
 #: frappe/core/page/permission_manager/permission_manager_help.html:94
 msgid "You can use Customize Form to set levels on fields."
-msgstr "필드의 권한 수준은 양식 사용자 지정에서 설정할 수 있습니다."
+msgstr "필드의 권한 레벨은 양식 사용자 지정에서 설정할 수 있습니다."
 
 #: frappe/contacts/doctype/contact/contact.py:137
 msgid "You can't link this Contact to a User."
@@ -51605,7 +51605,7 @@ msgstr "내가 첨부 파일 {0}을(를) 삭제했습니다"
 #, python-brace-format
 msgctxt "Form timeline"
 msgid "You removed tag {0}"
-msgstr "태그 {0}을(를) 제거했습니다"
+msgstr "내가 태그 {0}을(를) 제거했습니다"
 
 #: frappe/public/js/frappe/form/footer/version_timeline_content_builder.js:291
 #, python-brace-format
@@ -52287,7 +52287,7 @@ msgstr "예: pop.gmail.com / imap.gmail.com"
 #. Account'
 #: frappe/email/doctype/email_account/email_account.json:250
 msgid "e.g. replies@yourcomany.com. All replies will come to this inbox."
-msgstr "예: replies@yourcomany.com. 모든 회신이 이 받은 편지함으로 들어옵니다."
+msgstr "예: replies@yourcomany.com. 모든 회신이 이 받은 메일함으로 들어옵니다."
 
 #: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:263
 msgid "e.g. row.qty > 0"
@@ -52334,7 +52334,7 @@ msgstr "이메일"
 
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:325
 msgid "email inbox"
-msgstr "이메일 받은 편지함"
+msgstr "이메일 받은 메일함"
 
 #: frappe/permissions.py:452 frappe/permissions.py:463
 msgid "empty"
@@ -55144,7 +55144,7 @@ msgstr "{0} 전환됨"
 #: frappe/email/queue.py:69
 #, python-brace-format
 msgid "{0} to stop receiving emails of this type"
-msgstr "이 유형의 이메일을 더 이상 받지 않으려면 클릭하세요: {0}"
+msgstr "이 유형의 이메일을 더 이상 받지 않으려면 {0} 링크를 클릭하세요"
 
 #: frappe/public/js/frappe/form/controls/date_range.js:55
 #: frappe/public/js/frappe/form/controls/date_range.js:71
@@ -55378,7 +55378,7 @@ msgstr "{0} {1} 응답: {2}: {3}"
 #: frappe/model/delete_doc.py:303
 #, python-brace-format
 msgid "{0} {1}: Submitted Record cannot be deleted. You must {2} Cancel {3} it first."
-msgstr "{0} {1}: 확정된 레코드는 삭제할 수 없습니다. 먼저 {2} 취소 {3}해야 합니다."
+msgstr "{0} {1}: 확정된 레코드는 삭제할 수 없습니다. 먼저 {2}취소{3}해야 합니다."
 
 #: flow/harness/ui/core/src/components/ModelButton.vue:9
 #, python-brace-format
