@@ -1470,6 +1470,8 @@
   "currency": "KRW",
   "currency_fraction_units": 0,
   "currency_name": "Won",
+  "currency_symbol": "\u20a9",
+  "date_format": "yyyy-mm-dd",
   "number_format": "#,###",
   "isd": "+82"
  },
