@@ -17,6 +17,11 @@ export default {
 			symbol: __("K", null, "Number system"),
 		},
 	],
+	korean: [
+		{ divisor: 1.0e12, symbol: "조" },
+		{ divisor: 1.0e8, symbol: "억" },
+		{ divisor: 1.0e4, symbol: "만" },
+	],
 	indian: [
 		{
 			divisor: 1.0e7,
